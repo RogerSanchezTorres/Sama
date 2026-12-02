@@ -227,7 +227,7 @@ class AdminController extends Controller
 
     public function editProductsForm($id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::with('complements')->findOrFail($id);
         $mainCategories = MainCategory::all();
         $categories = Category::all();
         $subcategories = Subcategory::all();
@@ -237,6 +237,34 @@ class AdminController extends Controller
         $subsubsubsubcategories = SubSubSubSubcategory::all();
 
         return view('admin.edit-products', compact('product', 'mainCategories', 'categories', 'subcategories', 'subsubcategories', 'proveedores', 'subsubsubcategories', 'subsubsubsubcategories'));
+    }
+
+    /** Búsqueda limitada para no cargar todo el catálogo en el formulario de edición. */
+    public function searchComplementProducts(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:255',
+            'exclude_id' => 'required|integer|exists:products,id',
+        ]);
+
+        $search = trim($validated['q'] ?? '');
+
+        if (mb_strlen($search) < 2) {
+            return response()->json([]);
+        }
+
+        $products = Product::query()
+            ->select('id', 'nombre_es', 'referencia')
+            ->where('id', '!=', $validated['exclude_id'])
+            ->where(function ($query) use ($search) {
+                $query->where('nombre_es', 'LIKE', '%' . $search . '%')
+                    ->orWhere('referencia', 'LIKE', '%' . $search . '%');
+            })
+            ->orderBy('nombre_es')
+            ->limit(25)
+            ->get();
+
+        return response()->json($products);
     }
 
 
@@ -267,9 +295,45 @@ class AdminController extends Controller
             'proveedor_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'delete_proveedor_logo' => 'nullable|boolean',
             'stock' => 'required|integer|min:0',
+            'complements' => 'nullable|array',
+            'complements.*.type' => 'required|in:required,recommended',
+            'complements.*.quantity' => 'required|integer|min:1|max:10000',
         ]);
 
         $product = Product::findOrFail($id);
+
+        // Validar las asociaciones antes de modificar el producto.
+        $complementInput = $validated['complements'] ?? [];
+        $complementIds = array_map('intval', array_keys($complementInput));
+
+        if (in_array((int) $id, $complementIds, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'complements' => 'Un producto no puede ser complemento de sí mismo.'
+            ]);
+        }
+
+        if (!empty($complementIds) && Product::whereIn('id', $complementIds)->count() !== count($complementIds)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'complements' => 'Uno de los productos complementarios seleccionados no existe.'
+            ]);
+        }
+
+        $complementSync = [];
+        foreach ($complementInput as $complementId => $data) {
+            $complementId = (int) $complementId;
+
+            if ($data['type'] === 'required'
+                && $this->hasRequiredComplementPath($complementId, (int) $id)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'complements' => 'Esta asociación crearía una relación circular de productos obligatorios.'
+                ]);
+            }
+
+            $complementSync[$complementId] = [
+                'type' => $data['type'],
+                'quantity' => (int) $data['quantity'],
+            ];
+        }
 
 
         // Guardar los campos principales
@@ -380,8 +444,14 @@ class AdminController extends Controller
             $product->proveedor_logo_path = null;
         }
 
-        // Guardamos todo
+        // Guardamos el producto y sus asociaciones complementarias.
         $product->save();
+
+        // El campo oculto permite distinguir entre un formulario antiguo y
+        // uno en el que el administrador ha dejado intencionadamente la lista vacía.
+        if ($request->boolean('complements_present')) {
+            $product->complements()->sync($complementSync);
+        }
 
         return redirect()->route('admin-view-products')->with('success', 'Producto actualizado exitosamente');
     }
@@ -801,4 +871,31 @@ class AdminController extends Controller
         }
         return back()->with('success', 'Banner actualizado.');
     }
+    /** Comprueba si ya existe un camino de complementos obligatorios entre dos productos. */
+    private function hasRequiredComplementPath(int $fromProductId, int $targetProductId, array $visited = []): bool
+    {
+        if ($fromProductId === $targetProductId) {
+            return true;
+        }
+
+        if (in_array($fromProductId, $visited, true)) {
+            return false;
+        }
+
+        $visited[] = $fromProductId;
+
+        $children = DB::table('product_complements')
+            ->where('product_id', $fromProductId)
+            ->where('type', 'required')
+            ->pluck('complement_product_id');
+
+        foreach ($children as $childId) {
+            if ($this->hasRequiredComplementPath((int) $childId, $targetProductId, $visited)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 }

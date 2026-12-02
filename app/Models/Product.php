@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 class Product extends Model
 {
     protected $fillable = [
@@ -51,32 +50,22 @@ class Product extends Model
 
     public function getImagesAttribute()
     {
-        // Si img es un JSON que contiene un array de URLs de imágenes
         return json_decode($this->img, true) ?? [];
-
-        // Si img es una cadena separada por comas, descomenta la siguiente línea y comenta la anterior
-        // return explode(',', $this->img);
     }
-
-    // app/Models/Product.php
 
     public function getImgAttribute($value)
     {
-        // Si ya es array (accedido desde atributo cast), intenta extraer
         if (is_array($value)) {
             return $value[0] ?? null;
         }
 
-        // Si es string y empieza con [, intenta decodificar como JSON
         if (is_string($value) && str_starts_with($value, '[')) {
             $decoded = json_decode($value, true);
             return is_array($decoded) && isset($decoded[0]) ? $decoded[0] : null;
         }
 
-        // En caso contrario, devolver tal cual
         return $value;
     }
-
 
     public function getDetallesListaAttribute($value)
     {
@@ -146,5 +135,39 @@ class Product extends Model
     public function subsubsubsubcategory()
     {
         return $this->belongsTo(SubSubSubSubcategory::class, 'subsubsubsubcategory_id');
+    }
+
+    /** Productos asociados a este producto, obligatorios o recomendados. */
+    public function complements()
+    {
+        return $this->belongsToMany(
+            self::class,
+            'product_complements',
+            'product_id',
+            'complement_product_id'
+        )->withPivot(['type', 'quantity'])->withTimestamps();
+    }
+
+    /** Complementos que deben añadirse automáticamente al carrito. */
+    public function requiredComplements()
+    {
+        return $this->complements()->wherePivot('type', 'required');
+    }
+
+    /** Complementos que se muestran como sugerencias opcionales. */
+    public function recommendedComplements()
+    {
+        return $this->complements()->wherePivot('type', 'recommended');
+    }
+
+    /** Productos que tienen este producto como complemento. */
+    public function complementedBy()
+    {
+        return $this->belongsToMany(
+            self::class,
+            'product_complements',
+            'complement_product_id',
+            'product_id'
+        )->withPivot(['type', 'quantity'])->withTimestamps();
     }
 }

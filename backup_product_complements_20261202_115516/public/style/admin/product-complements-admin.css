@@ -1,0 +1,40 @@
+.product-complements-admin {
+    padding: 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.product-complements-admin h4 {
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.complement-admin-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) minmax(150px, 1fr) 110px auto;
+    align-items: end;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid #e9ecef;
+}
+
+.complement-admin-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-bottom: 8px;
+}
+
+.complement-admin-name small {
+    display: block;
+}
+
+@media (max-width: 700px) {
+    .complement-admin-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .complement-admin-name {
+        grid-column: 1 / -1;
+    }
+}

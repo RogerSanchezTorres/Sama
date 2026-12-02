@@ -585,3 +585,32 @@ p.empty {
         width: 83%;
     }
 }
+
+/* Productos complementarios: reglas añadidas por la integración */
+.cart-required-note,
+.cart-required-locked,
+.cart-total-quantity {
+    color: #765b00;
+    font-size: 12px;
+}
+
+.cart-message {
+    padding: 10px 14px;
+    margin: 12px 0;
+    border-radius: 6px;
+}
+
+.cart-message-success {
+    background: #e8f5e9;
+    color: #245b2a;
+}
+
+.cart-message-error {
+    background: #fdecea;
+    color: #8a1f17;
+}
+
+.update-quantity-form label {
+    display: block;
+    margin-bottom: 5px;
+}

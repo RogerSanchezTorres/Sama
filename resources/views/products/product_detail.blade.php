@@ -10,6 +10,7 @@
     <link href="https://fonts.bunny.net/css?family=figtree:400,600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('/style/products/details.css') }}">
 
+    <link rel="stylesheet" href="{{ asset('/style/product-complements-detail.css') }}">
 </head>
 
 <script>
@@ -160,12 +161,12 @@
 
         <div class="product-info">
             <h1 class="product-title">{{ $product->nombre_es }}</h1>
-            <div class="marca-ref">
+            <div class="marca-ref"> 
                 <p class="ref"><b>Referencia:</b> {{$product->referencia}}</p>
             </div><br>
             @if ($product->proveedor_logo_path)
             <div class="proveedor-logo">
-                <img src="{{ asset($product->proveedor_logo_path) }}" alt="Logo del Proveedor" class="img-fluid" style="max-width: 150px; max-height: 150px;">
+                <img src="{{ asset($product->proveedor_logo_path) }}" alt="Logo del Proveedor" class="img-fluid" style="max-width: 150px; max-height: 120px;">
             </div><br>
             @endif
             @if (auth()->check() && auth()->user()->role)
@@ -189,8 +190,6 @@
             {{-- USUARIO NO LOGUEADO --}}
             @guest
             <div class="catalogo-info">
-                
-
                 <p class="catalogo-text">
                     @if($shopEnabled)
                     Inicia sesión para ver precios y comprar este producto.
@@ -230,12 +229,8 @@
                 </p>
             </div>
             @endif
-
             @endguest
-
             @endif
-
-
 
             @if ($product->pdf)
             <div class="product-pdf">
@@ -247,6 +242,8 @@
                 <h3>Descripción</h3>
                 <p>{{ $product->descripcion }}</p>
             </div>
+            @include('snippets.product-detail-complements')
+
         </div>
     </div>
 
@@ -313,8 +310,6 @@
             </div>
         </div>
     </div>
-
-
 
     <x-footer />
 

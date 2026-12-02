@@ -7,10 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cart extends Model
 {
-
     use HasFactory;
 
-    protected $fillable = ['user_id', 'product_id', 'quantity'];
+    protected $fillable = [
+        'user_id',
+        'product_id',
+        'quantity',
+        'manual_quantity',
+    ];
+
+    protected $casts = [
+        'quantity' => 'integer',
+        'manual_quantity' => 'integer',
+    ];
 
     public function user()
     {

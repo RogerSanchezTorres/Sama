@@ -82,6 +82,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/products/bulk-delete', [AdminController::class, 'bulkDelete'])->name('products.bulk-delete');
     Route::post('/minor-categories/store', [MinorCategoryController::class, 'store'])->name('minor-categories.store');
     Route::delete('/admin/delete-product-pdf/{id}', [AdminController::class, 'deleteProductPdf'])->name('admin.deleteProductPdf');
+    Route::get('/admin/search-complement-products', [AdminController::class, 'searchComplementProducts'])
+        ->name('admin.search-complement-products');
 
 
 
@@ -222,6 +224,15 @@ Route::get('/proveedores', [ProveedorController::class, 'index'])->name('proveed
 Route::middleware(['auth', 'store.enabled'])->group(function () {
     Route::post('/redsys/pay', [RedsysController::class, 'index'])->name('redsys.pay');
 });
+
+Route::post('/api/redsys/notify', [RedsysController::class, 'notify'])
+    ->name('redsys.notify');
+
+Route::get('/api/redsys/ok', [RedsysController::class, 'ok'])
+    ->name('redsys.ok');
+
+Route::get('/api/redsys/ko', [RedsysController::class, 'ko'])
+    ->name('redsys.ko');
 
 
 

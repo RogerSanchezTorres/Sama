@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('/style/admin/edit-products.css') }}">
+    <link rel="stylesheet" href="{{ asset('/style/admin/product-complements-admin.css') }}">
 
 </head>
 
@@ -304,6 +305,8 @@
                         <button type="button" id="add-detalle" class="btn btn-sm btn-primary mt-2">Agregar Detalle</button>
                     </div>
 
+
+                    @include('snippets.edit-products-complements')
 
                     {{-- Botón Guardar --}}
                     <div class="text-center mt-4">
@@ -621,6 +624,7 @@
     </script>
 
     <script src="{{ asset('js/desplegable.js') }}"></script>
+    <script src="{{ asset('js/product-complements-admin.js') }}"></script>
 </body>
 
 
